@@ -52,6 +52,9 @@ export default async function DashboardPage() {
   return (
     <div>
       <h1 className="mb-1 text-2xl font-semibold">{t.dashboard.title}</h1>
+      <Link href="/orders/new?calculator=1#price-calculator" className="inline-flex min-h-11 items-center rounded-xl border border-blue-200 px-4 text-sm font-semibold text-blue-700 dark:border-blue-800 dark:text-blue-300">
+        {locale === 'de' ? 'Preis berechnen' : 'Рассчитать цену'}
+      </Link>
       <p className="mb-6 text-sm text-neutral-500 dark:text-neutral-400">{user!.email}</p>
 
       <div className="mb-4 rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-5 dark:border-blue-900 dark:from-blue-950/30 dark:to-indigo-950/30">

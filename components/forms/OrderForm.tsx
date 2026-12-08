@@ -6,6 +6,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import Spinner from '@/components/ui/Spinner';
 import PostalCodeLookup from '@/components/clients/PostalCodeLookup';
 import { useI18n } from '@/components/i18n/LocaleProvider';
+import OrderPriceCalculator from '@/components/forms/OrderPriceCalculator';
 import CsrfTokenInput from '@/components/security/CsrfTokenInput';
 import type { OrderFormState } from '@/app/(dashboard)/orders/actions';
 import type { Client, Service } from '@/types/database';
@@ -39,6 +40,7 @@ type Props = {
   };
   cancelHref: string;
   submitLabel: string;
+  calculatorOpen?: boolean;
 };
 
 function toDateLocal(iso: string | null | undefined): string {
@@ -72,6 +74,7 @@ export default function OrderForm({
   initial,
   cancelHref,
   submitLabel,
+  calculatorOpen,
 }: Props) {
   const [state, formAction, isPending] = useActionState<OrderFormState, FormData>(action, {});
   const { t, locale } = useI18n();
@@ -207,6 +210,15 @@ export default function OrderForm({
   return (
     <form action={formAction} className="space-y-6">
       <CsrfTokenInput />
+      {!isEditing && (
+        <OrderPriceCalculator locale={locale} defaultOpen={calculatorOpen} onApply={(line) => {
+          const item = { ...line, service_id: 'custom', save_to_catalog: false };
+          setItems((current) => current.length === 1 && !current[0].title.trim() && !current[0].price.trim() && !current[0].description.trim()
+            ? [item]
+            : [...current, item]);
+          setActiveServiceIndex(null);
+        }} />
+      )}
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
@@ -314,7 +326,7 @@ export default function OrderForm({
                 className={`${inputCls} resize-none`}
               />
 
-              {item.service_id === 'custom' && item.title.trim() && (
+              {item.service_id === 'custom' && item.save_to_catalog && item.title.trim() && (
                 <p className="text-xs text-neutral-500">
                   {locale === 'de'
                     ? 'Neue Leistung wird im Katalog gespeichert.'

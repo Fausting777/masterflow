@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { estimate, parseAgreedPrice, type LockGrade, type Period, type Service, type VehicleYear, type Zone } from '@/lib/pricing/retter';
+import { postcodeDistricts } from '@/lib/pricing/retter-areas';
 
 type Line = { title: string; description: string; price: string };
 const germanTitles: Record<Service, string> = {
@@ -17,7 +18,9 @@ const control = 'mt-1 block w-full rounded-lg border border-neutral-300 bg-white
 export default function OrderPriceCalculator({ locale, onApply, defaultOpen = false }: { locale: string; onApply: (line: Line) => void; defaultOpen?: boolean }) {
   const de = locale === 'de';
   const [service, setService] = useState<Service>('shut');
-  const [zone, setZone] = useState<Zone>('southwest');
+  const [manualZone, setManualZone] = useState<Zone | ''>('');
+  const [postcode, setPostcode] = useState('');
+  const [district, setDistrict] = useState('');
   const [period, setPeriod] = useState<Period>('day');
   const [year, setYear] = useState<VehicleYear>('');
   const [make, setMake] = useState('');
@@ -27,11 +30,24 @@ export default function OrderPriceCalculator({ locale, onApply, defaultOpen = fa
   const [agreed, setAgreed] = useState('');
   const [manualTitle, setManualTitle] = useState('');
   const [applied, setApplied] = useState(false);
-  const quote = estimate(service, zone, period, year, grade, replacement);
+  const districts = postcodeDistricts(postcode);
+  const districtZones = [...new Set(districts.map((entry) => entry.zone))];
+  const zone = postcode
+    ? districts.find((entry) => entry.id === district)?.zone ?? (districtZones.length === 1 ? districtZones[0] : '')
+    : manualZone;
+  const quoteFor = (area: Zone) => estimate(service, area, period, year, grade, replacement);
+  const quote = zone ? quoteFor(zone) : null;
+  const alternatives = !zone && districtZones.length > 1
+    ? districtZones.flatMap((area) => {
+        const candidate = quoteFor(area);
+        return candidate ? [candidate] : [];
+      }).sort((a, b) => a.total - b.total)
+    : [];
+  const postcodeNeedsDistrict = Boolean(postcode && districtZones.length > 1 && !zone);
   const agreedAmount = parseAgreedPrice(agreed);
   const amount = agreedAmount ?? (!agreed.trim() && quote && !quote.isMinimum ? quote.total : null);
   const selectedTitle = service === 'manual' ? manualTitle.trim() : germanTitles[service];
-  const canApply = selectedTitle.length > 0 && amount !== null;
+  const canApply = selectedTitle.length > 0 && amount !== null && (service === 'manual' || !postcodeNeedsDistrict);
   const fmt = (n: number) => new Intl.NumberFormat(de ? 'de-DE' : 'ru-RU', { style: 'currency', currency: 'EUR' }).format(n);
   const update = () => { setAgreed(''); setApplied(false); };
 
@@ -53,13 +69,24 @@ export default function OrderPriceCalculator({ locale, onApply, defaultOpen = fa
             <input className={control} maxLength={120} value={manualTitle} onChange={(e) => { setManualTitle(e.target.value); setApplied(false); }} />
           </label>
         ) : <>
-          <label>{de ? 'Einsatzgebiet' : 'Зона выезда'}
-            <select className={control} value={zone} onChange={(e) => { setZone(e.target.value as Zone); update(); }}>
+          <label>{de ? 'Postleitzahl (PLZ)' : 'Почтовый индекс (PLZ)'}
+            <input className={control} inputMode="numeric" maxLength={5} placeholder="14163" value={postcode}
+              onChange={(e) => { setPostcode(e.target.value.replace(/\D/g, '')); setDistrict(''); update(); }} />
+          </label>
+          {!postcode && <label>{de ? 'Einsatzgebiet (alternativ)' : 'Зона выезда (без индекса)'}
+            <select className={control} value={manualZone} onChange={(e) => { setManualZone(e.target.value as Zone | ''); update(); }}>
+              <option value="">{de ? 'Bitte auswählen' : 'Выбери зону'}</option>
               <option value="southwest">{de ? 'Berlin-Südwest' : 'Юго-запад Берлина'}</option>
               <option value="brandenburg">Teltow / Kleinmachnow / Stahnsdorf</option>
               <option value="berlin">{de ? 'Übriges Berlin' : 'Остальной Берлин'}</option>
             </select>
-          </label>
+          </label>}
+          {districtZones.length > 1 && <label>{de ? 'Ortsteil' : 'Район'}
+            <select className={control} value={district} onChange={(e) => { setDistrict(e.target.value); update(); }}>
+              <option value="">{de ? 'Ortsteil auswählen' : 'Выбери район'}</option>
+              {districts.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
+            </select>
+          </label>}
           <label>{de ? 'Einsatzzeit' : 'Время выезда'}
             <select className={control} value={period} onChange={(e) => { setPeriod(e.target.value as Period); update(); }}>
               <option value="day">{de ? 'Mo–Sa, 08–20 Uhr' : 'Пн–сб, 08:00–20:00'}</option>
@@ -68,6 +95,15 @@ export default function OrderPriceCalculator({ locale, onApply, defaultOpen = fa
               <option value="holidayNight">{de ? 'Sonn-/Feiertag, 20–08 Uhr' : 'Воскресенье/праздник, 20:00–08:00'}</option>
             </select>
           </label>
+          {postcode && <p aria-live="polite" className="text-xs text-neutral-600 sm:col-span-2 dark:text-neutral-300">
+            {postcode.length < 5
+              ? (de ? 'Bitte alle fünf Ziffern eingeben.' : 'Введи все пять цифр.')
+              : districts.length === 0
+                ? (de ? 'Für diese PLZ gibt es keinen automatischen Tarif. Endpreis bitte manuell eingeben.' : 'Для этого индекса нет автоматического тарифа. Укажи итоговую цену вручную.')
+                : postcodeNeedsDistrict
+                  ? (de ? 'Diese PLZ umfasst verschiedene Tarife. Bitte den Ortsteil auswählen.' : 'У этого индекса несколько тарифных зон. Выбери район.')
+                  : districts.map((entry) => entry.label).join(' · ')}
+          </p>}
         </>}
         {service === 'locked' && <>
           <label>{de ? 'Schlossklasse' : 'Класс замка'}
@@ -100,6 +136,9 @@ export default function OrderPriceCalculator({ locale, onApply, defaultOpen = fa
             <input className={control} maxLength={60} value={model} onChange={(e) => { setModel(e.target.value); setApplied(false); }} />
           </label>
         </>}
+        {alternatives.length > 1 && <p aria-live="polite" className="sm:col-span-2 rounded-lg bg-white p-3 dark:bg-neutral-900">
+          {alternatives[0].isMinimum ? (de ? 'Richtpreise ab: ' : 'Ориентиры от: ') : ''}{alternatives.map((candidate) => fmt(candidate.total)).join(' / ')}
+        </p>}
         {quote && <div aria-live="polite" className="sm:col-span-2 rounded-lg bg-white p-3 dark:bg-neutral-900">
           <strong>{quote.isMinimum ? (de ? 'Richtpreis ab ' : 'Ориентир от ') : (de ? 'Tarif ' : 'Тариф ')}{fmt(quote.total)}</strong>
           <p className="mt-1 text-xs text-neutral-500">

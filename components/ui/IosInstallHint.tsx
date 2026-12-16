@@ -45,7 +45,7 @@ export default function IosInstallHint() {
   if (!show) return null;
 
   return (
-    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+4.25rem)] left-4 right-4 sm:bottom-4 z-40 rounded-xl border border-neutral-200 bg-white p-4 shadow-lg sm:left-auto sm:max-w-sm dark:border-neutral-700 dark:bg-neutral-900">
+    <div className="fixed bottom-[calc(var(--mobile-tab-height)+0.75rem)] left-4 right-4 sm:bottom-4 z-40 rounded-xl border border-neutral-200 bg-white p-4 shadow-lg sm:left-auto sm:max-w-sm dark:border-neutral-700 dark:bg-neutral-900">
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-sm font-semibold text-white">
           {text.icon}

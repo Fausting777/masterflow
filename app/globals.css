@@ -23,6 +23,9 @@ html {
 
 :root {
   color-scheme: light;
+  --mobile-tab-target: 4rem;
+  --mobile-tab-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  --mobile-tab-height: calc(var(--mobile-tab-target) + var(--mobile-tab-bottom) + 1px);
 }
 
 .dark {

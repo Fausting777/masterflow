@@ -61,7 +61,7 @@ export default function InstallButton() {
   if (installed || dismissed || !promptEvent) return null;
 
   return (
-    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+4.25rem)] left-4 right-4 sm:bottom-4 sm:left-auto sm:max-w-sm bg-white border border-neutral-200 rounded-xl shadow-lg p-4 z-40 dark:bg-neutral-900 dark:border-neutral-700">
+    <div className="fixed bottom-[calc(var(--mobile-tab-height)+0.75rem)] left-4 right-4 sm:bottom-4 sm:left-auto sm:max-w-sm bg-white border border-neutral-200 rounded-xl shadow-lg p-4 z-40 dark:bg-neutral-900 dark:border-neutral-700">
       <div className="flex items-start gap-3">
         <div className="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold shrink-0">
           M

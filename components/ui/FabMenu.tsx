@@ -51,7 +51,7 @@ export default function FabMenu() {
       <div
         className="pointer-events-none sm:hidden fixed right-4 z-50 flex flex-col items-end gap-2"
         inert={!open}
-        style={{ bottom: 'calc(env(safe-area-inset-bottom) + 10rem)' }}
+        style={{ bottom: 'calc(var(--mobile-tab-height) + 5.25rem)' }}
       >
         {actions.map((action, i) => {
           const Icon = action.icon;
@@ -85,7 +85,7 @@ export default function FabMenu() {
         type="button"
         onClick={() => setOpen(!open)}
         className="sm:hidden fixed right-4 z-50 w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white shadow-xl flex items-center justify-center transition-all duration-200"
-        style={{ bottom: 'calc(env(safe-area-inset-bottom) + 6rem)' }}
+        style={{ bottom: 'calc(var(--mobile-tab-height) + 1.25rem)' }}
         aria-label={open ? t.fab.closeMenu : t.fab.create}
         aria-expanded={open}
       >

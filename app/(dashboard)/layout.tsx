@@ -76,7 +76,7 @@ export default async function DashboardLayout({
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-6 pb-24 sm:pb-6 page-enter">
+      <main className="max-w-5xl mx-auto px-4 py-6 pb-[calc(var(--mobile-tab-height)+1rem)] sm:pb-6 page-enter">
         {children}
       </main>
 

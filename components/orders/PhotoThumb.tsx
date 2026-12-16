@@ -50,7 +50,8 @@ export default function PhotoThumb({ photoId, url }: Props) {
         type="button"
         onClick={handleDelete}
         disabled={isPending}
-        className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center rounded-full bg-black/60 hover:bg-red-600 text-white text-xs opacity-0 group-hover:opacity-100 transition disabled:opacity-60"
+        aria-label="Удалить фото"
+        className="absolute top-1 right-1 flex size-11 touch-manipulation items-center justify-center rounded-full bg-black/65 text-lg text-white transition-colors hover:bg-red-600 active:bg-red-700 focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60 sm:size-8"
         title="Удалить фото"
       >
         ×

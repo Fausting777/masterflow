@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
+import { createPortal } from 'react-dom';
 import { sendInvoiceEmailAction } from '@/app/(dashboard)/orders/[id]/email/actions';
 import { useI18n } from '@/components/i18n/LocaleProvider';
 
@@ -93,11 +94,6 @@ ${masterName}`,
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
-    setSubject(text.defaultSubject);
-    setBody(text.defaultBody);
-  }, [text.defaultBody, text.defaultSubject]);
-
-  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -121,9 +117,12 @@ ${masterName}`,
   const inputCls =
     'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
 
-  return (
+  // The animated page wrapper creates a stacking context below the mobile navigation.
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
       onClick={onClose}
     >
       <div
@@ -135,7 +134,7 @@ ${masterName}`,
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-neutral-100"
+            className="flex size-11 touch-manipulation items-center justify-center rounded-lg hover:bg-neutral-100 sm:size-8"
             aria-label={text.close}
           >
             {text.closeIcon}
@@ -231,6 +230,7 @@ ${masterName}`,
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

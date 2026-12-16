@@ -169,7 +169,9 @@ export default function OrderForm({
   };
 
   const removeItem = (index: number) => {
-    setItems((current) => (current.length <= 1 ? current : current.filter((_, itemIndex) => itemIndex !== index)));
+    if (items.length <= 1) return;
+    setItems((current) => current.filter((_, itemIndex) => itemIndex !== index));
+    setActiveServiceIndex((active) => active === null || active === index ? null : active > index ? active - 1 : active);
   };
 
   useEffect(() => {
@@ -212,7 +214,7 @@ export default function OrderForm({
         <div className="flex items-center justify-between">
           <label className="text-sm font-semibold">{t.orderForm.client} *</label>
           {!isEditing && (
-            <button type="button" onClick={() => setUseQuickClient(!useQuickClient)} className="text-xs text-blue-600">
+            <button type="button" onClick={() => setUseQuickClient(!useQuickClient)} className="min-h-11 touch-manipulation px-2 text-sm text-blue-600 sm:min-h-0">
               {useQuickClient ? t.orderForm.fromDatabase : t.orderForm.quickName}
             </button>
           )}
@@ -248,9 +250,16 @@ export default function OrderForm({
           {items.map((item, index) => (
             <div key={index} className="relative space-y-2 rounded-xl border border-neutral-200 p-3 shadow-sm dark:border-neutral-800">
               {items.length > 1 && (
-                <button type="button" onClick={() => removeItem(index)} className="absolute -right-2 -top-2 rounded-full bg-red-100 p-1 text-red-600 hover:bg-red-200 dark:bg-red-900/30">
-                  <Trash2 size={16} />
-                </button>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => removeItem(index)}
+                    aria-label={locale === 'de' ? `Leistung ${index + 1} entfernen` : `Убрать услугу ${index + 1}`}
+                    className="inline-flex size-11 touch-manipulation items-center justify-center rounded-lg bg-red-100 text-red-700 hover:bg-red-200 active:bg-red-300 dark:bg-red-900/30 dark:text-red-300 sm:size-8"
+                  >
+                    <Trash2 size={16} aria-hidden="true" />
+                  </button>
+                </div>
               )}
 
               <input type="hidden" name={`items[${index}].service_id`} value={item.service_id} />

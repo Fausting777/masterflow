@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { useI18n } from '@/components/i18n/LocaleProvider';
 
 type Props = {
@@ -27,6 +27,9 @@ export default function PeriodPicker({
 }: Props) {
   const { locale } = useI18n();
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [requested, setRequested] = useState<{ href: string; period: string; month: string } | null>(null);
+  const pending = isPending ? requested : null;
   const [customFrom, setCustomFrom] = useState(currentPeriod === 'custom' ? currentFrom ?? '' : '');
   const [customTo, setCustomTo] = useState(currentPeriod === 'custom' ? currentTo ?? '' : '');
 
@@ -42,6 +45,7 @@ export default function PeriodPicker({
           period: 'Zeitraum:',
           apply: 'Anwenden',
           applied: 'Aktiv',
+          loading: 'Zeitraum wird geladen …',
         }
       : {
           month: 'Месяц',
@@ -53,6 +57,7 @@ export default function PeriodPicker({
           period: 'Период:',
           apply: 'Применить',
           applied: 'Активно',
+          loading: 'Загружаем выбранный период…',
         };
 
   const presets = [
@@ -76,7 +81,15 @@ export default function PeriodPicker({
 
   function pushParams(params: URLSearchParams) {
     const query = params.toString();
-    router.push(`${targetPath}${query ? `?${query}` : ''}`);
+    const href = `${targetPath}${query ? `?${query}` : ''}`;
+    if (pending?.href === href || (!pending && href === window.location.pathname + window.location.search)) {
+      return;
+    }
+    const period = params.get('period') ?? 'month';
+    setRequested({ href, period, month: period === 'month' ? params.get(monthParam) ?? '' : '' });
+    startTransition(() => {
+      router.push(href, { scroll: false });
+    });
   }
 
   function goPreset(key: string) {
@@ -128,13 +141,18 @@ export default function PeriodPicker({
             !isCustomActive &&
             !(preset.key === 'month' && isSpecificMonth);
 
+          const waiting = pending?.period === preset.key && !pending.month;
+
           return (
             <button
               key={preset.key}
               type="button"
               onClick={() => goPreset(preset.key)}
-              className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${
-                active
+              aria-pressed={active}
+              className={`min-h-11 touch-manipulation rounded-full px-3 py-1.5 text-sm font-medium transition sm:min-h-0 ${
+                waiting
+                  ? 'bg-blue-100 text-blue-800 ring-2 ring-blue-500 dark:bg-blue-950 dark:text-blue-200'
+                  : active
                   ? 'bg-blue-600 text-white'
                   : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700'
               }`}
@@ -148,7 +166,7 @@ export default function PeriodPicker({
       <div className="flex items-center gap-2">
         <label className="whitespace-nowrap text-sm text-neutral-600 dark:text-neutral-400">{text.monthLabel}</label>
         <select
-          value={currentMonth ?? ''}
+          value={pending ? pending.month : currentMonth ?? ''}
           onChange={(e) => goMonth(e.target.value)}
           className="flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 sm:flex-none dark:border-neutral-700 dark:bg-neutral-800"
         >
@@ -189,6 +207,10 @@ export default function PeriodPicker({
           {isCustomActive ? text.applied : text.apply}
         </button>
       </div>
+
+      <p role="status" className="min-h-4 text-xs text-blue-700 dark:text-blue-300">
+        {pending ? text.loading : ''}
+      </p>
     </div>
   );
 }

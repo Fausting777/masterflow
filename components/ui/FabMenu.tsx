@@ -49,7 +49,8 @@ export default function FabMenu() {
       />
 
       <div
-        className="sm:hidden fixed right-4 z-50 flex flex-col items-end gap-2"
+        className="pointer-events-none sm:hidden fixed right-4 z-50 flex flex-col items-end gap-2"
+        inert={!open}
         style={{ bottom: 'calc(env(safe-area-inset-bottom) + 10rem)' }}
       >
         {actions.map((action, i) => {
@@ -86,6 +87,7 @@ export default function FabMenu() {
         className="sm:hidden fixed right-4 z-50 w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white shadow-xl flex items-center justify-center transition-all duration-200"
         style={{ bottom: 'calc(env(safe-area-inset-bottom) + 6rem)' }}
         aria-label={open ? t.fab.closeMenu : t.fab.create}
+        aria-expanded={open}
       >
         <div className={`transition-transform duration-300 ease-in-out ${open ? 'rotate-45' : 'rotate-0'}`}>
           <Plus size={26} />

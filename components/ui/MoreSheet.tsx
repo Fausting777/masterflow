@@ -61,8 +61,9 @@ export default function MoreSheet({ open, onClose }: Props) {
 
       <div
         className={`sm:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-neutral-900 rounded-t-2xl z-50 transition-transform duration-300 ${
-          open ? 'translate-y-0' : 'translate-y-full'
+          open ? 'translate-y-0' : 'pointer-events-none translate-y-full'
         }`}
+        inert={!open}
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div className="flex justify-center pt-2 pb-1">
@@ -74,7 +75,7 @@ export default function MoreSheet({ open, onClose }: Props) {
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400"
+            className="size-11 touch-manipulation flex items-center justify-center rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400"
             aria-label={t.nav.close}
           >
             <X size={20} />
